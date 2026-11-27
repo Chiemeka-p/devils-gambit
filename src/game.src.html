@@ -193,26 +193,31 @@ async function playFlags(level,opts={}){
   $('#sub').onclick=()=>tm.stop('submit');
   const how=await tm.p;
   const ms=Math.round(performance.now()-t0);
-  let body, score;
+  /* "Your answers": the first thing on the results page. Every flag with its name, grouped by what happened. */
+  const fcard=(c,note,cls)=>`<div class="ans-f ${cls}"><img src="${FLAGS[c]}" alt=""><b>${fname(c)}</b>${note?`<small>${note}</small>`:''}</div>`;
+  const group=(title,cls,items,empty)=>`<div class="ans-g ${cls}"><div class="ans-h"><span class="ans-dot"></span><b>${title}</b><span class="ans-n">${items.length}</span></div>
+    ${items.length?`<div class="ans-list">${items.join('')}</div>`:`<p class="mute small">${empty}</p>`}</div>`;
+  let review, score;
   if(L.ordered){
     score=seq.filter((c,i)=>ans[i]===c).length;
-    body=`<div class="scoreline"><span>${score}</span> / ${N} in the right position</div>
-    <div class="cmp">${seq.map((c,i)=>{const a=ans[i],ok=a===c;return `<div class="cmprow"><span class="n">${i+1}</span><img src="${FLAGS[c]}" alt=""><span>${fname(c)}</span>
-      ${a?`<img src="${FLAGS[a]}" alt="">`:'<span class="blank"></span>'}<span class="yn mute">${a?fname(a):'empty'}</span><span class="${ok?'ok':'no'}">${ok?'✓':'✗'}</span></div>`}).join('')}</div>
-    <p class="mute">Left: the real sequence. Right: your answer.</p>`;
+    const right=seq.map((c,i)=>ans[i]===c?fcard(c,`Position ${i+1}`,'ok'):null).filter(Boolean);
+    const wrong=seq.map((c,i)=>ans[i]!==c?fcard(c,`Position ${i+1} · you put ${ans[i]?fname(ans[i]):'nothing'}`,'no'):null).filter(Boolean);
+    review=`<section class="answers"><div class="scoreline"><span>${score}</span> / ${N} in the right position</div>
+      ${group('In the right place','ok',right,'None this time.')}${group('Wrong place or missed','no',wrong,'Nothing missed. Perfect order.')}</section>`;
   } else {
-    const picked=ans.filter(Boolean), wrong=picked.filter(c=>!targets.includes(c)); score=targets.filter(c=>picked.includes(c)).length;
-    body=`<div class="scoreline"><span>${score}</span> / ${F} target flags spotted</div>
-    <p class="mute">The ${F} flags hidden in the grid:</p>
-    <div class="cmp">${targets.map((c,i)=>{const ok=picked.includes(c);return `<div class="cmprow" style="grid-template-columns:28px 64px minmax(0,1fr) 24px"><span class="n">${i+1}</span><img src="${FLAGS[c]}" alt=""><span>${fname(c)}</span><span class="${ok?'ok':'no'}">${ok?'✓':'✗'}</span></div>`}).join('')}</div>
-    ${wrong.length?`<p class="mute">Wrong picks: ${wrong.map(fname).join(', ')}.</p>`:''}`;
+    const picked=ans.filter(Boolean); score=targets.filter(c=>picked.includes(c)).length;
+    const got=targets.filter(c=>picked.includes(c)).map(c=>fcard(c,`Shown ${seq.indexOf(c)+1}${['st','nd','rd'][seq.indexOf(c)]||'th'}`,'ok'));
+    const missed=targets.filter(c=>!picked.includes(c)).map(c=>fcard(c,`Shown ${seq.indexOf(c)+1}${['st','nd','rd'][seq.indexOf(c)]||'th'}`,'no'));
+    const wrongs=picked.filter(c=>!targets.includes(c)).map(c=>fcard(c,'Not in the sequence','wr'));
+    review=`<section class="answers"><div class="scoreline"><span>${score}</span> / ${F} target flags spotted</div>
+      ${group('You spotted','ok',got,'None this time.')}${group('You missed','no',missed,'You found every one.')}${wrongs.length?group('Wrong picks','wr',wrongs,''):''}</section>`;
   }
-  body+=`<details class="teachbox" open><summary>How to remember more flags</summary><div class="teach">${teachFlags(seq,targets,ans,L.ordered)}</div></details>`;
+  const body=`<details class="teachbox" open><summary>How to remember more flags</summary><div class="teach">${teachFlags(seq,targets,ans,L.ordered)}</div></details>`;
   setP({state:'done',score,max:F,ms});
   const rr=recordResult(L.ordered?'flags2':'flags1',score,F,{bonus:M?10:0,data:{zm:flagZones(seq,targets,ans,L.ordered)}});
-  await celebrate(t,rr);
+  await celebrate(t,rr,'See your answers');
   const next=FLAG_LEVELS[level+1];
-  show(bar(how==='timeout'?'Time up':'Answer locked',M?`Race results · Level ${level}`:`Level ${level} results`,'')+reactionHTML(rr)+
+  show(bar(how==='timeout'?'Time up':'Answer locked',M?`Race results · Level ${level}`:`Level ${level} results`,'')+review+reactionHTML(rr)+
     (M?'<div class="panel race"><div class="eyebrow">Race standings · updates as players finish</div><ol id="livelist" class="plist"></ol></div>':'')+body+
     (M?`<div class="actions"><button class="btn primary" id="tolobby">Back to the room</button><button class="btn" id="tomenu">Leave race</button></div>`
       :`<div class="actions"><button class="btn primary" id="again">Play level ${level} again</button>${next?`<button class="btn" id="up">Try level ${level+1}</button>`:''}<button class="btn" id="tomenu">Back to menu</button></div>`));

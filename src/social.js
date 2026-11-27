@@ -134,7 +134,7 @@ function wireReaction(r){
 /* Duolingo-style "round complete" moment, shown once a game ends */
 const DONE_HEAD = {great:'Perfect round!', ok:'Nice work!', sad:'Tough round'};
 const DONE_LABEL = {great:'Flawless', ok:'Score', sad:'Score'};
-function celebrate(t, r){
+function celebrate(t, r, contLabel='Continue'){
   show(`<section class="done ${r.mood}">
     <div class="done-av"><div class="halo"></div>${avatarHTML(ME.av,r.mood,210)}</div>
     <h1 class="done-h">${DONE_HEAD[r.mood]}</h1>
@@ -146,7 +146,7 @@ function celebrate(t, r){
     </div>
     ${r.newBest||r.levelUp?`<div class="done-badges">${r.newBest?'<span class="badge">New personal best</span>':''}${r.levelUp?`<span class="badge lv">Level up · ${levelOf(ME.xp)}</span>`:''}</div>`:''}
     <div class="done-xp">${xpBar()}</div>
-    <div class="done-actions"><button class="btn" id="cshare">Share</button><button class="btn" id="cinvite">Invite</button><button class="btn primary big" id="cont">Continue</button></div>
+    <div class="done-actions"><button class="btn" id="cshare">Share</button><button class="btn" id="cinvite">Invite</button><button class="btn primary big" id="cont">${contLabel}</button></div>
     <button class="linkish" id="chal">Challenge a friend to beat ${esc(r.text)}</button></section>`);
   $('#cinvite').onclick=()=>inviteSheet();
   $('#chal').onclick=()=>inviteSheet(`I just scored ${r.text} on ${BEST[r.game]}. Beat that.`);
