@@ -1784,7 +1784,7 @@ function paintHeader(){
   const bm=$('#bnav .bme-av'); if (bm) bm.innerHTML=avatarHTML(ME.av,'idle',26);
 }
 let NAV_ON='';
-function setNav(k){ NAV_ON=k; $('[data-nav]').forEach(b=>{ b.classList.toggle('on',b.dataset.nav===k); if(b.dataset.nav===k) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }); }
+function setNav(k){ NAV_ON=k; $$('[data-nav]').forEach(b=>{ b.classList.toggle('on',b.dataset.nav===k); if(b.dataset.nav===k) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }); }
 function goNav(k){
   if (!ME) return;
   if (k==='invite') return inviteSheet();
@@ -1796,7 +1796,7 @@ function goNav(k){
 }
 const BACK='<button class="backlink" data-back>← Home</button>';
 function wireHeader(){
-  $('[data-nav]').forEach(b=>b.onclick=()=>goNav(b.dataset.nav));
+  $$('[data-nav]').forEach(b=>b.onclick=()=>goNav(b.dataset.nav));
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-back]'); if(b&&ME) menu(); });
 }
 
@@ -1867,15 +1867,15 @@ function showBuilder(first){
       </div></div></section>`);
   $('#nick').value=draft.nick;
   const paintTab=()=>{
-    $('.mtab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+    $$('.mtab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
     const sw = tab==='horn' ? 'hornc' : null;
     $('#swrow').innerHTML = sw ? `<span>Horn colour</span>${AV_OPTS[sw].map(v=>`<button class="sw ${draft.av[sw]===v?'on':''}" data-sw="${v}" style="--c:${v}" aria-label="Horn colour"></button>`).join('')}` : '';
     $('#tiles').innerHTML = AV_OPTS[tab].map(v=>`<button class="mtile ${draft.av[tab]===v?'on':''}" data-v="${v}" aria-label="${AV_LABEL[tab]} option">${avatarHTML({...draft.av,[tab]:v},'idle',86)}${/^#/.test(v)?'':`<small>${OPT_LABEL[v]}</small>`}</button>`).join('');
-    $('#tiles .mtile').forEach(b=>b.onclick=()=>{ draft.av[tab]=b.dataset.v; paintAll(); });
-    $('#swrow [data-sw]').forEach(b=>b.onclick=()=>{ draft.av.hornc=b.dataset.sw; paintAll(); });
+    $$('#tiles .mtile').forEach(b=>b.onclick=()=>{ draft.av[tab]=b.dataset.v; paintAll(); });
+    $$('#swrow [data-sw]').forEach(b=>b.onclick=()=>{ draft.av.hornc=b.dataset.sw; paintAll(); });
   };
   const paintAll=()=>{ $('#bav').innerHTML=avatarHTML(draft.av,'idle',230); paintTab(); };
-  $('.mtab').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; paintTab(); });
+  $$('.mtab').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; paintTab(); });
   $('#rand').onclick=()=>{ draft.av=randAvatar(); paintAll(); };
   const paint=paintAll;
   if ($('#cancel')) $('#cancel').onclick=()=>run(showProfile);
@@ -1923,15 +1923,15 @@ async function showLeaderboard(tab='xp'){
     const top=rows.slice(0,3), rest=rows.slice(3);
     const order=[top[1],top[0],top[2]];
     $('#podium').innerHTML = top.length ? order.map((r,i)=>r?`<div class="pod p${[2,1,3][i]} ${r.id===UID?'me':''}">${avatarHTML(r.av,[2,1,3][i]===1?'great':'idle',[2,1,3][i]===1?96:72)}<b class="pname"></b><span class="pval">${+r[f]||0}</span><div class="step">${[2,1,3][i]}</div></div>`:'<div class="pod empty"></div>').join('') : '';
-    order.forEach((r,i)=>{ if(r){ const el=$('#podium .pod')[i].querySelector('.pname'); el.textContent=r.nick||'Contestant'; }});
+    order.forEach((r,i)=>{ if(r){ const el=$$('#podium .pod')[i].querySelector('.pname'); el.textContent=r.nick||'Contestant'; }});
     $('#lb').innerHTML = rest.map((r,i)=>`<li class="${r.id===UID?'me':''}"><span class="rk">${i+4}</span>${avatarHTML(r.av,'idle',38)}<span class="nm"></span><span class="lvl">Lv ${levelOf(r.xp)}</span><b>${+r[f]||0}</b></li>`).join('');
-    $('#lb li .nm').forEach((el,i)=>el.textContent=rest[i].nick||'Contestant');
+    $$('#lb li .nm').forEach((el,i)=>el.textContent=rest[i].nick||'Contestant');
     if (!rows.length) $('#podium').innerHTML='<div class="empty-lb">No scores yet. Play a game and claim the top spot.</div>';
   };
   const meRow = () => ({id:UID||'me', ...playerDoc()});
   let unsub=null;
   const open = k => {
-    tab=k; $('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===k));
+    tab=k; $$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===k));
     if (unsub){ unsub(); unsub=null; }
     if (!DB){ render([meRow()]); $('#lbnote').textContent=(STANDALONE?'Showing your scores only. Shared leaderboards are coming to the web version soon.':'Showing your scores only. Shared leaderboards appear when the game is opened on claude.ai while signed in.'); return; }
     $('#lbnote').textContent='Loading…';
@@ -1945,7 +1945,7 @@ async function showLeaderboard(tab='xp'){
     }, ()=>{ clearTimeout(timer); render([meRow()]); const n=$('#lbnote'); if(n) n.textContent="The leaderboard isn't available right now."; });
     addSub(()=>{ clearTimeout(timer); unsub&&unsub(); });
   };
-  $('.tab').forEach(b=>b.onclick=()=>open(b.dataset.t));
+  $$('.tab').forEach(b=>b.onclick=()=>open(b.dataset.t));
   open(tab);
 }
 
@@ -2037,11 +2037,11 @@ async function showLive(){
     </div>`);
   if (!ROOM){
     $('#online').innerHTML='<p class="mute small">'+(STANDALONE?'Live races are coming to the web version soon.':'Live play needs the game open on claude.ai while signed in.')+' You can still play every game solo.</p>';
-    $('[data-host]').forEach(b=>b.disabled=true); $('#jf button').disabled=true; return;
+    $$('[data-host]').forEach(b=>b.disabled=true); $('#jf button').disabled=true; return;
   }
   const paint=()=>{ const box=$('#online'); if(!box) return; const ps=ROOM.peers(); box.innerHTML=onlineHTML(ps); fillFaceNames(box,ps); $('#ocount').textContent=ps.filter(p=>p.kind==='viewer').length; };
   paint(); addSub(ROOM.onPeers(paint));
-  $('[data-host]').forEach(b=>b.onclick=()=>{ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let code=''; for(let i=0;i<4;i++) code+=A[RI(0,A.length-1)]; joinMatch(code,true,+b.dataset.host); });
+  $$('[data-host]').forEach(b=>b.onclick=()=>{ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let code=''; for(let i=0;i<4;i++) code+=A[RI(0,A.length-1)]; joinMatch(code,true,+b.dataset.host); });
   $('#jf').onsubmit=e=>{ e.preventDefault(); const code=$('#code').value.toUpperCase().replace(/[^A-Z0-9]/g,''); if(code.length!==4){ $('#jmsg').className='msg no'; $('#jmsg').textContent='Codes are 4 letters or numbers.'; return; } joinMatch(code,false,1); };
 }
 async function joinMatch(code, host, level){
@@ -2076,8 +2076,8 @@ function matchLobby(){
   $('#copyc').onclick=()=>inviteSheet(`Race me live: open the game, tap Live and enter room code ${code}.`);
   $('#leavem').onclick=()=>{ leaveMatch(); run(showLive); };
   if (host){
-    let lv=MATCH.level||1; const pl=()=>$('#lvpick .chip').forEach(c=>c.classList.toggle('on',+c.dataset.l===lv));
-    $('#lvpick .chip').forEach(c=>c.onclick=()=>{lv=+c.dataset.l; MATCH.level=lv; pl();}); pl();
+    let lv=MATCH.level||1; const pl=()=>$$('#lvpick .chip').forEach(c=>c.classList.toggle('on',+c.dataset.l===lv));
+    $$('#lvpick .chip').forEach(c=>c.onclick=()=>{lv=+c.dataset.l; MATCH.level=lv; pl();}); pl();
     $('#startm').onclick=()=>{ $('#startm').disabled=true; r.emit('start',{seed:RI(1,2**31-2), level:lv}).catch(()=>{ $('#startm').disabled=false; $('#cmsg').className='msg no'; $('#cmsg').textContent="Couldn't start the race. Try again."; }); };
   }
 }
@@ -2181,7 +2181,7 @@ async function showTrainHub(focus){
       <button class="btn primary big" id="fullEO">Play the full match</button></div>`:
       `<div class="panel fullmatch"><div><div class="eyebrow">Either Or</div><h3>Just the mini-games</h3><p class="mute small">Cubes, rectangles, grass and poker, with the full match one tap away.</p></div><button class="btn" id="eoHub">Open Either Or practice</button></div>`}`);
   tilt(stage);
-  $('.trcard').forEach(b=>b.onclick=()=>run(()=>trainSession(b.dataset.k)));
+  $$('.trcard').forEach(b=>b.onclick=()=>run(()=>trainSession(b.dataset.k)));
   if($('#fullEO')) $('#fullEO').onclick=()=>run(playEitherOr);
   if($('#eoHub')) $('#eoHub').onclick=()=>run(()=>showTrainHub('eo'));
 }
@@ -2461,7 +2461,7 @@ const DRILLS={
       show(bar(`Level ${lv} · Lay the Grass`,`Cover ${target}% of the park`,`<div class="counter" id="cov">0%</div>`)+`<div class="mg"><div class="park" id="park" style="grid-template-columns:repeat(${C},minmax(0,1fr))">${board.map((v,i)=>`<div data-i="${i}" class="${v===-1?'blk':''}"></div>`).join('')}</div>
         <div class="mside"><div class="eyebrow" id="dn"></div><div class="offers" id="offers"></div>
         <div class="tools"><button class="btn" id="rot">Rotate (R)</button><button class="btn" id="flp">Flip (F)</button><button class="btn" id="dis">Skip</button><button class="btn" id="fin">Finish</button></div><div class="msg" id="msg"></div></div></div>`);
-      const cells=$('#park div'); let sel=null, offers=[], hover=-1, done=null, pid=0, finished=false;
+      const cells=$$('#park div'); let sel=null, offers=[], hover=-1, done=null, pid=0, finished=false;
       const covered=()=>board.filter(v=>v>0).length;
       const place=(shape,hi)=>{ const w=Math.max(...shape.map(p=>p[0]))+1,h=Math.max(...shape.map(p=>p[1]))+1,hx=hi%C,hy=Math.floor(hi/C); return shape.map(([x,y])=>[hx-Math.floor((w-1)/2)+x,hy-Math.floor((h-1)/2)+y]); };
       const fits=pos=>pos.every(([x,y])=>x>=0&&y>=0&&x<C&&y<Rr&&board[y*C+x]===0);
@@ -2469,7 +2469,7 @@ const DRILLS={
         if(sel&&hover>=0){ const pos=place(sel.shape,hover), ok=fits(pos); pos.forEach(([x,y])=>{ if(x>=0&&y>=0&&x<C&&y<Rr) cells[y*C+x].classList.add(ok?'gok':'gbad'); }); }
         const p=pctTxt(covered(),open); $('#cov').textContent=`${p}%`; $('#cov').classList.toggle('hit',p>=target); };
       const paintOffers=()=>{ $('#offers').innerHTML=offers.map((o,k)=>`<button class="offer ${sel&&sel.k===k?'sel':''}" data-k="${k}">${pieceHTML(sel&&sel.k===k?sel.shape:o)}<span>${o.length} squares</span></button>`).join('');
-        $('#offers .offer').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k; sel={k,shape:offers[k]}; paintOffers(); paint(); $('#msg').className='msg'; $('#msg').textContent='Tap the park to place it.'; }); };
+        $$('#offers .offer').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k; sel={k,shape:offers[k]}; paintOffers(); paint(); $('#msg').className='msg'; $('#msg').textContent='Tap the park to place it.'; }); };
       const rotate=()=>{ if(sel){ sel.shape=rotP(sel.shape); paintOffers(); paint(); } }, flip=()=>{ if(sel){ sel.shape=flipP(sel.shape); paintOffers(); paint(); } };
       $('#rot').onclick=rotate; $('#flp').onclick=flip; $('#dis').onclick=()=>done&&done(); $('#fin').onclick=()=>{ finished=true; done&&done(); };
       document.onkeydown=e=>{ if(e.key==='r'||e.key==='R') rotate(); if(e.key==='f'||e.key==='F') flip(); };
@@ -2498,12 +2498,12 @@ const DRILLS={
       const deck=shuffle(SUITS.flatMap(s=>[...Array(13)].map((_,k)=>({r:k+2,s})))), grid=deck.slice(0,N), comm=deck.slice(N,N+3);
       const commHTML=`<div class="mside"><div class="eyebrow">Community cards</div><div class="comm">${comm.map((c,i)=>cardHTML(c,'c'+i,false)).join('')}</div><div class="msg" id="msg"></div></div>`;
       show(bar(`Level ${lv} · Memory Poker`,`Memorize ${N} cards`)+`<div class="mg"><div class="cards" id="cards">${grid.map((c,i)=>cardHTML(c,i,false)).join('')}</div>${showComm?commHTML:'<div class="mside"><p class="mute small">Community cards appear once these flip.</p></div>'}</div>`);
-      $('.card').forEach(b=>b.disabled=true);
+      $$('.card').forEach(b=>b.disabled=true);
       await timer(t,Math.round(secs),$('#clk')).p;
       const chosen=[];
       show(bar(`Level ${lv} · Memory Poker`,'Flip 2 cards to finish your hand','<div class="counter" id="pl">2 left</div>')+`<div class="mg"><div class="cards" id="cards">${grid.map((c,i)=>cardHTML(c,i,true)).join('')}</div>${commHTML}</div>`);
-      $('.comm .card').forEach(b=>b.disabled=true);
-      await new Promise(res=>{ $('#cards .card').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(chosen.includes(i)||chosen.length>=2) return;
+      $$('.comm .card').forEach(b=>b.disabled=true);
+      await new Promise(res=>{ $$('#cards .card').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(chosen.includes(i)||chosen.length>=2) return;
         chosen.push(i); b.outerHTML=cardHTML(grid[i],i,false).replace('class="card','class="card pick'); $('#pl').textContent=`${2-chosen.length} left`; if(chosen.length===2) res(); }); });
       G(t);
       const pairs=[]; for(let a=0;a<N;a++)for(let b=a+1;b<N;b++) pairs.push([a,b,evalHand([...comm,grid[a],grid[b]])]);
@@ -2519,7 +2519,7 @@ const DRILLS={
       const n=Math.min(10,2+lv), passes=lv<=4?3:2, gridN=Math.min(25,n*2+6+lv), ordered=lv>=7;
       const all=shuffle(Object.keys(FLAGS)), seq=all.slice(0,n), grid=shuffle([...seq,...all.slice(n,n+gridN-n)]);
       show(`<div class="fshow"><div class="fmeta"><span id="fpass"></span><span id="fidx"></span></div><div class="fframe"><img id="fbig" alt="Flag"></div><div class="pips" id="pips">${'<i></i>'.repeat(n)}</div></div>`);
-      const big=$('#fbig'), pips=$('#pips i');
+      const big=$('#fbig'), pips=$$('#pips i');
       for(let p=0;p<passes;p++) for(let i=0;i<n;i++){ big.src=FLAGS[seq[i]]; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop');
         $('#fpass').textContent=`Level ${lv} · pass ${p+1} of ${passes}`; $('#fidx').textContent=`Flag ${i+1} / ${n}`; pips.forEach((e,j)=>e.className=j<i?'on':j===i?'cur':''); await W(t,1000); }
       show(`<div class="center"><div class="eyebrow">Get ready</div><div class="huge" id="cd">3</div></div>`);
@@ -2528,8 +2528,8 @@ const DRILLS={
       show(bar(`Level ${lv} · Flag Memory`,ordered?'Put them back in order':`Find the ${n} flags`)+`<div class="slots" id="slots" style="grid-template-columns:repeat(${Math.min(n,10)},minmax(0,1fr))"></div><div class="fgrid" id="fgrid"></div><div class="actions"><button class="btn primary" id="sub">Lock in answer</button></div>`);
       const paint=()=>{ $('#slots').innerHTML=ans.map((c,i)=>`<button class="slot ${c?'filled':''}" data-i="${i}">${c?`<img src="${FLAGS[c]}" alt="">`:i+1}</button>`).join('');
         $('#fgrid').innerHTML=grid.map(c=>{const k=ans.indexOf(c);return `<button class="fbtn ${k>=0?'used':''}" data-c="${c}" aria-label="Flag option"><img src="${FLAGS[c]}" alt="">${k>=0?`<span class="tag">${ordered?k+1:'✓'}</span>`:''}</button>`}).join('');
-        $('#slots .slot').forEach(b=>b.onclick=()=>{ans[+b.dataset.i]=null;paint();});
-        $('#fgrid .fbtn').forEach(b=>b.onclick=()=>{const c=b.dataset.c,k=ans.indexOf(c); if(k>=0) ans[k]=null; else {const e=ans.indexOf(null); if(e>=0) ans[e]=c;} paint();}); };
+        $$('#slots .slot').forEach(b=>b.onclick=()=>{ans[+b.dataset.i]=null;paint();});
+        $$('#fgrid .fbtn').forEach(b=>b.onclick=()=>{const c=b.dataset.c,k=ans.indexOf(c); if(k>=0) ans[k]=null; else {const e=ans.indexOf(null); if(e>=0) ans[e]=c;} paint();}); };
       paint(); const tm=timer(t,Math.max(30,45+n*2-lv),$('#clk')); $('#sub').onclick=()=>tm.stop('sub'); await tm.p;
       const score=ordered?seq.filter((c,i)=>ans[i]===c).length:seq.filter(c=>ans.includes(c)).length;
       return {ok:score===n, partial:score>=n-1&&score<n,
@@ -2553,7 +2553,7 @@ const DRILLS={
       const svg=$('#pic svg'), mg=svg.querySelector('#marks'), tm2=timer(t,60+k*10,$('#clk'));
       svg.addEventListener('click',e=>{ if(marks.length>=k) return; const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const p=pt.matrixTransform(svg.getScreenCTM().inverse());
         const hit=muts.find(m=>!m.found&&p.x>=m.zone.x&&p.x<=m.zone.x+m.zone.w&&p.y>=m.zone.y&&p.y<=m.zone.y+m.zone.h); if(hit) hit.found=true;
-        marks.push({x:p.x,y:p.y,hit:!!hit}); mg.insertAdjacentHTML('beforeend',xMark(p.x,p.y)); $('#ml i').forEach((el,j)=>el.classList.toggle('used',j<marks.length)); if(marks.length===k) setTimeout(()=>tm2.stop('done'),400); });
+        marks.push({x:p.x,y:p.y,hit:!!hit}); mg.insertAdjacentHTML('beforeend',xMark(p.x,p.y)); $$('#ml i').forEach((el,j)=>el.classList.toggle('used',j<marks.length)); if(marks.length===k) setTimeout(()=>tm2.stop('done'),400); });
       await tm2.p;
       const got=muts.filter(m=>m.found).length;
       return {ok:got===k, partial:got===k-1&&k>1, summary:`You found <b>${got} of ${k}</b>.`, teach:teachSpot(sc,alt,muts,marks),

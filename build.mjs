@@ -14,10 +14,13 @@ for (const f of readdirSync(join(root, "flags")).filter((f) => f.endsWith(".svg"
   flags[f.slice(0, -4)] = "data:image/svg+xml;base64," + readFileSync(join(root, "flags", f)).toString("base64");
 }
 
+// Function replacers: a plain string replacement would turn "$$" in the code into "$".
+const scripts = [read("src", "social.js"), read("src", "train.js"), read("src", "insights.js")].join("\n");
+const css = read("src", "style.css"), flagJson = JSON.stringify(flags);
 let html = read("src", "game.src.html")
-  .replace("/*__SOCIAL__*/", [read("src", "social.js"), read("src", "train.js"), read("src", "insights.js")].join("\n"))
-  .replace("/*__CSS__*/", read("src", "style.css"))
-  .replace("/*__FLAGS__*/{}", JSON.stringify(flags));
+  .replace("/*__SOCIAL__*/", () => scripts)
+  .replace("/*__CSS__*/", () => css)
+  .replace("/*__FLAGS__*/{}", () => flagJson);
 
 let out;
 if (artifact) {
