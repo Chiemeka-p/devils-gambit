@@ -1,0 +1,14 @@
+{
+  "name": "devils-gambit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Three games for memory, strategy and observation: Flags Around the World, Either Or and Spot the Difference.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:artifact": "node build.mjs --artifact"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
